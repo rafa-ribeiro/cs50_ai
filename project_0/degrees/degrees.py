@@ -62,26 +62,31 @@ def main():
     load_data(directory)
     print("Data loaded.")
 
-    source = person_id_for_name(input("Name: "))
-    if source is None:
-        sys.exit("Person not found.")
-    target = person_id_for_name(input("Name: "))
-    if target is None:
-        sys.exit("Person not found.")
+    while True:
 
-    path = shortest_path(source, target)
+        source = person_id_for_name(input("Name: "))
+        if source is None:
+            sys.exit("Person not found.")
+        target = person_id_for_name(input("Name: "))
+        if target is None:
+            sys.exit("Person not found.")
 
-    if path is None:
-        print("Not connected.")
-    else:
-        degrees = len(path)
-        print(f"{degrees} degrees of separation.")
-        path = [(None, source)] + path
-        for i in range(degrees):
-            person1 = people[path[i][1]]["name"]
-            person2 = people[path[i + 1][1]]["name"]
-            movie = movies[path[i + 1][0]]["title"]
-            print(f"{i + 1}: {person1} and {person2} starred in {movie}")
+        path = shortest_path(source, target)
+
+        if path is None:
+            print("Not connected.")
+        else:
+            degrees = len(path)
+            print(f"{degrees} degrees of separation.")
+            path = [(None, source)] + path
+            for i in range(degrees):
+                person1 = people[path[i][1]]["name"]
+                person2 = people[path[i + 1][1]]["name"]
+                movie = movies[path[i + 1][0]]["title"]
+                print(f"{i + 1}: {person1} and {person2} starred in {movie}")
+
+        if input("Press Enter to continue, or 'q' to quit: ").lower() == "q":
+            break
 
 
 def shortest_path(source, target):
@@ -96,11 +101,13 @@ def shortest_path(source, target):
     degrees = []
 
     frontier = QueueFrontier()
-    visited = set(source)
+    visited = set()
+    visited.add(source)
 
     neighbors = neighbors_for_person(person_id=source)
     for movie_id, star_id in neighbors:
-        if star_id != source:
+        if star_id not in visited and star_id != source:
+            visited.add(star_id)
             frontier.add(Node(state=star_id, parent=root, action=movie_id))
     
     while not frontier.empty():
@@ -125,6 +132,7 @@ def shortest_path(source, target):
         neighbors = neighbors_for_person(person_id=curr_node.state)
         for movie_id, star_id in neighbors:
             if star_id not in visited and star_id != source:
+                visited.add(star_id)
                 frontier.add(Node(state=star_id, parent=curr_node, action=movie_id))
 
     return None
